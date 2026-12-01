@@ -71,9 +71,8 @@ public struct CompiledRules: @unchecked Sendable {
     public static func unwrap(_ url: URL) -> URL {
         guard let host = url.host?.lowercased(),
               host == "safelinks.protection.outlook.com"
-              || host.hasSuffix(".safelinks.protection.outlook.com")
-        else { return url }
-        guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              || host.hasSuffix(".safelinks.protection.outlook.com"),
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let raw = items.first(where: { $0.name.lowercased() == "url" })?.value,
               let inner = URL(string: raw),
               let scheme = inner.scheme?.lowercased(),

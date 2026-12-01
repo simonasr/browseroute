@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 concurrency:
@@ -22,7 +22,13 @@ jobs:
           brew install swiftformat swiftlint
           swiftformat Sources Tests --lint
           swiftlint --strict
-      - name: Build
-        run: swift build
+      - name: Build and verify source package
+        run: |
+          /bin/bash Scripts/package_app.sh debug
+          app=build/Browseroute.app
+          plutil -lint "$app/Contents/Info.plist"
+          test -d "$app/Contents/Frameworks/Sparkle.framework"
+          otool -l "$app/Contents/MacOS/Browseroute" | grep -F 'path @executable_path/../Frameworks '
+          codesign --verify --deep --strict "$app"
       - name: Test
         run: swift test

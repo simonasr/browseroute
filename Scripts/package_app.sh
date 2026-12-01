@@ -18,15 +18,16 @@ APP_NAME="Browseroute"
 BUNDLE="$ROOT/build/$APP_NAME.app"
 CONTENTS="$BUNDLE/Contents"
 
+# An empty array with nounset is unbound on macOS's Bash 3.2; "$@" is safe.
 if [[ "$CONFIG" == "release" ]]; then
-  BUILD_FLAGS=(-c release --arch arm64 --arch x86_64)
+  set -- -c release --arch arm64 --arch x86_64
 else
-  BUILD_FLAGS=()
+  set --
 fi
 
 echo "==> swift build (${CONFIG})"
-swift build "${BUILD_FLAGS[@]}"
-BIN_DIR="$(swift build "${BUILD_FLAGS[@]}" --show-bin-path)"
+swift build "$@"
+BIN_DIR="$(swift build "$@" --show-bin-path)"
 
 echo "==> assembling $APP_NAME.app"
 rm -rf "$BUNDLE"

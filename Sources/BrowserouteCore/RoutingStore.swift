@@ -53,9 +53,8 @@ public final class RoutingStore {
 
     public func addPattern(_ raw: String, to bundleId: String) {
         let pattern = Self.normalizePattern(raw)
-        guard !pattern.isEmpty else { return }
-        guard let index = config.browsers.firstIndex(where: { $0.id == bundleId }) else { return }
-        guard !config.browsers[index].patterns.contains(pattern) else { return }
+        guard !pattern.isEmpty, let index = config.browsers.firstIndex(where: { $0.id == bundleId }),
+              !config.browsers[index].patterns.contains(pattern) else { return }
         for i in config.browsers.indices where i != index {
             config.browsers[i].patterns.removeAll { $0 == pattern }
         }
@@ -64,8 +63,8 @@ public final class RoutingStore {
     }
 
     public func removePattern(at index: Int, from bundleId: String) {
-        guard let browserIndex = config.browsers.firstIndex(where: { $0.id == bundleId }) else { return }
-        guard config.browsers[browserIndex].patterns.indices.contains(index) else { return }
+        guard let browserIndex = config.browsers.firstIndex(where: { $0.id == bundleId }),
+              config.browsers[browserIndex].patterns.indices.contains(index) else { return }
         config.browsers[browserIndex].patterns.remove(at: index)
         persist()
     }
